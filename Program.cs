@@ -16,8 +16,8 @@ for (int i = 0; i < 16; i++)
         var threadId = Environment.CurrentManagedThreadId;
         var threadAwareness = PInvoke.GetThreadDpiAwarenessContext();
         var processAwareness = PInvoke.GetDpiAwarenessContextForProcess(new SafeProcessHandle());
-        Console.WriteLine($"[From ThreadPool Task {threadId:0x00}] Thread DPI Awareness Context:  {GetDpiAwarenessContextString(threadAwareness)} ({threadAwareness})");
-        Console.WriteLine($"[From ThreadPool Task {threadId:0x00}] Process DPI Awareness Context: {GetDpiAwarenessContextString(processAwareness)} ({processAwareness})");
+        Console.WriteLine($"[PRE ThreadPool Task {threadId:0x00}] Thread DPI Awareness Context:  {GetDpiAwarenessContextString(threadAwareness)} ({threadAwareness})");
+        Console.WriteLine($"[PRE ThreadPool Task {threadId:0x00}] Process DPI Awareness Context: {GetDpiAwarenessContextString(processAwareness)} ({processAwareness})");
 
         await Task.CompletedTask;
     });
@@ -27,35 +27,35 @@ for (int i = 0; i < 16; i++)
 
 await Task.Delay(1000);
 
-// var didSucceed = PInvoke.SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT.DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
-var didSucceed = PInvoke.SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT.DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2) != DPI_AWARENESS_CONTEXT.Null;
+var didSucceed = PInvoke.SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT.DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+// var didSucceed = PInvoke.SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT.DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2) != DPI_AWARENESS_CONTEXT.Null;
 if (!didSucceed)
 {
     Console.Error.WriteLine("Failed to set process DPI awareness context");
 }
 
+var currentThread = Environment.CurrentManagedThreadId;
+var threadAwareness = PInvoke.GetThreadDpiAwarenessContext();
+var processAwareness = PInvoke.GetDpiAwarenessContextForProcess(new SafeProcessHandle());
+Console.WriteLine($"[Main thread {currentThread:0x00}] Thread DPI Awareness Context:  {GetDpiAwarenessContextString(threadAwareness)} ({threadAwareness})");
+Console.WriteLine($"[Main thread {currentThread:0x00}] Process DPI Awareness Context: {GetDpiAwarenessContextString(processAwareness)} ({processAwareness})");
+
 for (int i = 0; i < 16; i++)
 {
     var threadpoolTask = Task.Run(async () =>
     {
-        // await Task.Delay(1000);
+        await Task.Delay(1000);
         var threadId = Environment.CurrentManagedThreadId;
         var threadAwareness = PInvoke.GetThreadDpiAwarenessContext();
         var processAwareness = PInvoke.GetDpiAwarenessContextForProcess(new SafeProcessHandle());
-        Console.WriteLine($"[From ThreadPool Task {threadId:0x00}] Thread DPI Awareness Context:  {GetDpiAwarenessContextString(threadAwareness)} ({threadAwareness})");
-        Console.WriteLine($"[From ThreadPool Task {threadId:0x00}] Process DPI Awareness Context: {GetDpiAwarenessContextString(processAwareness)} ({processAwareness})");
+        Console.WriteLine($"[POST ThreadPool Task {threadId:0x00}] Thread DPI Awareness Context:  {GetDpiAwarenessContextString(threadAwareness)} ({threadAwareness})");
+        Console.WriteLine($"[POST ThreadPool Task {threadId:0x00}] Process DPI Awareness Context: {GetDpiAwarenessContextString(processAwareness)} ({processAwareness})");
 
         await Task.CompletedTask;
     });
 
     threadpoolTasks.Add(threadpoolTask);
 }
-
-
-var threadAwareness = PInvoke.GetThreadDpiAwarenessContext();
-var processAwareness = PInvoke.GetDpiAwarenessContextForProcess(new SafeProcessHandle());
-Console.WriteLine($"Thread DPI Awareness Context:  {GetDpiAwarenessContextString(threadAwareness)} ({threadAwareness})");
-Console.WriteLine($"Process DPI Awareness Context: {GetDpiAwarenessContextString(processAwareness)} ({processAwareness})");
 
 await Task.WhenAll(threadpoolTasks);
 
