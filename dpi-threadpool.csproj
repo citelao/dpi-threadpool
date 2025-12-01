@@ -6,6 +6,8 @@
     <RootNamespace>dpi_threadpool</RootNamespace>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+
+    <PublishAOT>true</PublishAOT>
   </PropertyGroup>
 
   <ItemGroup>
@@ -16,6 +18,16 @@
   </ItemGroup>
 
   <PropertyGroup>
+    <!--
+      Embed the manifest into the EXE.
+
+      This property is poorly documented. See:
+
+      * https://github.com/dotnet/sdk/issues/23627
+      * https://stackoverflow.com/questions/6767999/how-can-i-embed-an-configuration-specific-manifest-file-in-my-c-sharp-app
+      * https://stackoverflow.com/questions/72323351/how-to-add-a-manifest-file-to-c-sharp-with-dotnet-cli-vscode
+      * Maybe https://learn.microsoft.com/en-us/visualstudio/msbuild/generateapplicationmanifest-task?view=vs-2022
+    -->
     <ApplicationManifest>App.manifest</ApplicationManifest>
   </PropertyGroup>
 

@@ -26,6 +26,12 @@ Before changing DPI awareness, the box is scaled. Afterwards, the box is high-DP
 
 If a message box is open on 1 thread when the awareness context changes on another, the window gets scaled down immensely; it does not respond to that event well.
 
+## Manifest file
+
+You can enable/disable the embedded manifest with the `<ApplicationManifest>` line in the `.csproj`.
+
+If enabled, the manifest will be embedded into the EXE & the EXE will always launch high-DPI. If disabled, will use Windows' default behavior (DPI-unaware).
+
 ----
 
 ## Example output
