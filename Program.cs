@@ -2,17 +2,30 @@
 using Windows.Win32;
 using Windows.Win32.UI.HiDpi;
 
+ThreadPool.GetAvailableThreads(out var workerThreads, out var completionPortThreads);
+Console.WriteLine($"Available ThreadPool threads: {workerThreads} worker threads, {completionPortThreads} completion port threads");
+ThreadPool.GetMinThreads(out var minWorkerThreads, out var minCompletionPortThreads);
+Console.WriteLine($"Minimum ThreadPool threads: {minWorkerThreads} worker threads, {minCompletionPortThreads} completion port threads");
 
-// var didSucceed = PInvoke.SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT.DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
-// if (!didSucceed)
-// {
-//     Console.Error.WriteLine("Failed to set process DPI awareness context");
-// }
+var didSucceed = PInvoke.SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT.DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+if (!didSucceed)
+{
+    Console.Error.WriteLine("Failed to set process DPI awareness context");
+}
+
+var threadpoolTask = Task.Run(async () =>
+{
+    await Task.Delay(1000);
+    var threadAwareness = PInvoke.GetThreadDpiAwarenessContext();
+    Console.WriteLine($"[From ThreadPool Task] Thread DPI Awareness Context: {GetDpiAwarenessContextString(threadAwareness)} ({threadAwareness})");
+});
 
 var threadAwareness = PInvoke.GetThreadDpiAwarenessContext();
 var processAwareness = PInvoke.GetDpiAwarenessContextForProcess(new SafeProcessHandle());
 Console.WriteLine($"Thread DPI Awareness Context: {GetDpiAwarenessContextString(threadAwareness)} ({threadAwareness})");
 Console.WriteLine($"Process DPI Awareness Context: {GetDpiAwarenessContextString(processAwareness)} ({processAwareness})");
+
+await threadpoolTask;
 
 static string GetDpiAwarenessContextString(DPI_AWARENESS_CONTEXT context)
 {
