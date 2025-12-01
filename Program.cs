@@ -8,7 +8,8 @@ Console.WriteLine($"Available ThreadPool threads: {workerThreads} worker threads
 ThreadPool.GetMinThreads(out var minWorkerThreads, out var minCompletionPortThreads);
 Console.WriteLine($"Minimum ThreadPool threads: {minWorkerThreads} worker threads, {minCompletionPortThreads} completion port threads");
 
-// PInvoke.MessageBox(new HWND(0), "Initial", "DPI ThreadPool Test", 0);
+// Should be low-DPI.
+PInvoke.MessageBox(new HWND(0), "Initial", "DPI ThreadPool Test", 0);
 
 var threadsToSpawn = Math.Max(32, Environment.ProcessorCount);
 // var threadsToSpawn = 1;
@@ -66,7 +67,8 @@ for (int i = 0; i < threadsToSpawn; i++)
 
 await Task.WhenAll(threadpoolTasks);
 
-// PInvoke.MessageBox(new HWND(0), "Done", "DPI ThreadPool Test", 0);
+// Should be high-DPI.
+PInvoke.MessageBox(new HWND(0), "Done", "DPI ThreadPool Test", 0);
 
 static string GetDpiAwarenessContextString(DPI_AWARENESS_CONTEXT context)
 {
