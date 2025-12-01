@@ -11,21 +11,23 @@ Console.WriteLine($"Minimum ThreadPool threads: {minWorkerThreads} worker thread
 // Should be low-DPI.
 PInvoke.MessageBox(new HWND(0), "Initial", "DPI ThreadPool Test", 0);
 
-var threadsToSpawn = Math.Max(32, Environment.ProcessorCount);
-// var threadsToSpawn = 1;
+// var threadsToSpawn = Math.Max(32, Environment.ProcessorCount);
+var threadsToSpawn = 4;
 Console.WriteLine($"Spawning {threadsToSpawn} ThreadPool tasks...");
 
 var threadpoolTasks = new List<Task>();
 for (int i = 0; i < threadsToSpawn; i++)
 {
+    var number = i;
     var threadpoolTask = Task.Run(async () =>
     {
         await Task.Delay(1000);
         var threadId = Environment.CurrentManagedThreadId;
+        PInvoke.MessageBox(new HWND(0), $"ThreadPool {number} (thread {threadId:0x00})", "DPI ThreadPool Test", 0);
         var threadAwareness = PInvoke.GetThreadDpiAwarenessContext();
         var processAwareness = PInvoke.GetDpiAwarenessContextForProcess(new SafeProcessHandle());
-        Console.WriteLine($"[PRE ThreadPool Task {threadId:0x00}] Thread DPI Awareness Context:  {GetDpiAwarenessContextString(threadAwareness)} ({threadAwareness})");
-        Console.WriteLine($"[PRE ThreadPool Task {threadId:0x00}] Process DPI Awareness Context: {GetDpiAwarenessContextString(processAwareness)} ({processAwareness})");
+        Console.WriteLine($"[PRE ThreadPool Task {number} {threadId:0x00}] Thread DPI Awareness Context:  {GetDpiAwarenessContextString(threadAwareness)} ({threadAwareness})");
+        Console.WriteLine($"[PRE ThreadPool Task {number} {threadId:0x00}] Process DPI Awareness Context: {GetDpiAwarenessContextString(processAwareness)} ({processAwareness})");
 
         await Task.CompletedTask;
     });
@@ -35,12 +37,14 @@ for (int i = 0; i < threadsToSpawn; i++)
 
 await Task.Delay(1000);
 
+PInvoke.MessageBox(new HWND(0), $"Changing DPI...", "DPI ThreadPool Test", 0);
 var didSucceed = PInvoke.SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT.DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
 // var didSucceed = PInvoke.SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT.DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2) != DPI_AWARENESS_CONTEXT.Null;
 if (!didSucceed)
 {
     Console.Error.WriteLine("Failed to set process DPI awareness context");
 }
+PInvoke.MessageBox(new HWND(0), $"Changed DPI!", "DPI ThreadPool Test", 0);
 
 var currentThread = Environment.CurrentManagedThreadId;
 var threadAwareness = PInvoke.GetThreadDpiAwarenessContext();
@@ -50,14 +54,16 @@ Console.WriteLine($"[Main thread {currentThread:0x00}] Process DPI Awareness Con
 
 for (int i = 0; i < threadsToSpawn; i++)
 {
+    var number = i;
     var threadpoolTask = Task.Run(async () =>
     {
         await Task.Delay(1000);
         var threadId = Environment.CurrentManagedThreadId;
+        PInvoke.MessageBox(new HWND(0), $"ThreadPool {number} (thread {threadId:0x00})", "DPI ThreadPool Test", 0);
         var threadAwareness = PInvoke.GetThreadDpiAwarenessContext();
         var processAwareness = PInvoke.GetDpiAwarenessContextForProcess(new SafeProcessHandle());
-        Console.WriteLine($"[POST ThreadPool Task {threadId:0x00}] Thread DPI Awareness Context:  {GetDpiAwarenessContextString(threadAwareness)} ({threadAwareness})");
-        Console.WriteLine($"[POST ThreadPool Task {threadId:0x00}] Process DPI Awareness Context: {GetDpiAwarenessContextString(processAwareness)} ({processAwareness})");
+        Console.WriteLine($"[POST ThreadPool Task {number} {threadId:0x00}] Thread DPI Awareness Context:  {GetDpiAwarenessContextString(threadAwareness)} ({threadAwareness})");
+        Console.WriteLine($"[POST ThreadPool Task {number} {threadId:0x00}] Process DPI Awareness Context: {GetDpiAwarenessContextString(processAwareness)} ({processAwareness})");
 
         await Task.CompletedTask;
     });
