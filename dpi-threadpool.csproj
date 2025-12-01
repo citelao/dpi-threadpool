@@ -15,4 +15,8 @@
     </PackageReference>
   </ItemGroup>
 
+  <PropertyGroup>
+    <ApplicationManifest>App.manifest</ApplicationManifest>
+  </PropertyGroup>
+
 </Project>
