@@ -22,6 +22,10 @@ Even after calling MessageBox, `SetProcessDpiAwarenessContext` seems to function
 
 Before changing DPI awareness, the box is scaled. Afterwards, the box is high-DPI.
 
+### Multiple open
+
+If a message box is open on 1 thread when the awareness context changes on another, the window gets scaled down immensely; it does not respond to that event well.
+
 ----
 
 ## Example output
